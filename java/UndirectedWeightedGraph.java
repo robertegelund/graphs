@@ -2,7 +2,14 @@ import java.util.Map;
 import java.util.HashMap;
 
 public class UndirectedWeightedGraph<E extends Comparable<E>> extends UndirectedUnweighted<E> {
+    //Hides the superclass' graph field. All inherited methods that use the graph
+    //are overridden here, or go through neighbours()
     Map<E, Map<E, Integer>> graph = new HashMap<>();
+
+    @Override
+    Iterable<E> neighbours(E u) {
+        return graph.get(u).keySet();
+    }
 
     @Override
     void add(E x) {
@@ -18,6 +25,12 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
             neighbours.remove(x);
         }
         graph.remove(x);
+    }
+
+    //An edge without a given weight gets weight 1
+    @Override
+    void addEdge(String current, String neighbour) {
+        addEdge(current, neighbour, 1);
     }
 
     void addEdge(String current, String neighbour, int weight) {

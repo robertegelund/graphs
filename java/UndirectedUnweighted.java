@@ -9,10 +9,16 @@ class UndirectedUnweighted<E> {
     Map<String, E> nodes = new HashMap<>();
     Map<E, Set<E>> graph = new HashMap<>();
 
+    //The neighbours of u. Subclasses with their own graph structure override this,
+    //so the traversals below also work for them
+    Iterable<E> neighbours(E u) {
+        return graph.get(u);
+    }
+
     //Depth first traversal
     void dfsVisit(E s, Set<E> visited) {
         visited.add(s);
-        for(E v : graph.get(s)) {
+        for(E v : neighbours(s)) {
             if(!visited.contains(v)) {
                 dfsVisit(v, visited);
             }
@@ -27,7 +33,7 @@ class UndirectedUnweighted<E> {
 
         while(queue.size() != 0) {
             E u = queue.remove();
-            for(E v : graph.get(u)) {
+            for(E v : neighbours(u)) {
                 if(!visited.contains(v)) {
                     path += " > " + v;
                     visited.add(v);
