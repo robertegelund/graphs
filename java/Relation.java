@@ -11,6 +11,6 @@ class Relation<K, L> implements Comparable<Relation<K, L>> {
 
     @Override
     public int compareTo(Relation<K, L> relation) {
-        return this.weight - relation.weight;
+        return Integer.compare(this.weight, relation.weight);
     }
 }
