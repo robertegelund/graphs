@@ -84,6 +84,9 @@ class UndirectedUnweighted<E> {
     public static void main(String[] args) {
         UndirectedUnweighted<String> g = new UndirectedUnweighted<>();
 
+        g.add("a");
+        g.add("b");
+        g.add("c");
         g.add("f");
         g.add("d");
         g.addEdge("a", "f");
