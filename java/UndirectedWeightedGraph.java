@@ -87,6 +87,9 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
     }
 
     Map<E, E> prim(String arbitraryNode) {
+        if(!nodes.containsKey(arbitraryNode)) {
+            throw new IllegalArgumentException("Unknown node: " + arbitraryNode);
+        }
         BinaryHeap<Relation<E, E>> queue = new BinaryHeap<>();
         Map<E, E> parents = new HashMap<>();
         queue.add(new Relation<E, E>(null, nodes.get(arbitraryNode), 0));
