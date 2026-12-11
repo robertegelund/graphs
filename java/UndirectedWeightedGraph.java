@@ -43,7 +43,7 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
         Map<E, Integer> dist = new HashMap<>();
         dist.put(s, 0);
 
-        for(int i = 1; i < nodes.size(); i++); {
+        for(int i = 1; i < nodes.size(); i++) {
             updateWeights(dist);
         }
 
