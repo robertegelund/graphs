@@ -58,8 +58,7 @@ class UndirectedUnweighted<E> {
     }
 
     void remove(E x) {
-        E removedNode = nodes.remove(x);
-        if(removedNode != null) return;
+        if(nodes.remove(x.toString()) == null) return;
         for(Set<E> neighbours : graph.values()) {
             neighbours.remove(x);
         }

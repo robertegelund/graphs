@@ -11,6 +11,15 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
         graph.put(x, new HashMap<>());
     }
 
+    @Override
+    void remove(E x) {
+        if(nodes.remove(x.toString()) == null) return;
+        for(Map<E, Integer> neighbours : graph.values()) {
+            neighbours.remove(x);
+        }
+        graph.remove(x);
+    }
+
     void addEdge(String current, String neighbour, int weight) {
         if(!nodes.containsKey(current) || !nodes.containsKey(neighbour)) return;
         E currentNode = getNode(current);
