@@ -73,7 +73,8 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
             updateWeights(dist);
         }
 
-        for(E u : graph.keySet()) {
+        //Unreachable nodes have no distance and are skipped
+        for(E u : dist.keySet()) {
             for(E v : graph.get(u).keySet()) {
                 int c = dist.get(u) + getWeight(u, v);
                 if(c < dist.get(v)) {
@@ -106,13 +107,16 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
         return parents;
     }
 
+    //Relaxes every edge out of a node that has been reached. Nodes without a
+    //distance are unreachable (infinitely far away) so far
     void updateWeights(Map<E, Integer> dist) {
         for(E u : graph.keySet()) {
-            dist.putIfAbsent(u, 1000);
+            Integer du = dist.get(u);
+            if(du == null) continue;
             for(E v : graph.get(u).keySet()) {
-                dist.putIfAbsent(v, 1000);
-                int c = dist.get(u) + getWeight(u, v);
-                if(c < dist.get(v)) {
+                int c = du + getWeight(u, v);
+                Integer current = dist.get(v);
+                if(current == null || c < current) {
                     dist.put(v, c);
                 }
             }

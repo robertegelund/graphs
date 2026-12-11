@@ -33,13 +33,15 @@ public class DirectedAcyclicGraph<E extends Comparable<E>> extends DirectedWeigh
         dist.put(s, 0);
         Stack<E> sorted = dfsTopSort();
 
+        //Nodes without a distance are not reachable from s and are left out
         while(!sorted.isEmpty()) {
             E u = sorted.pop();
-            dist.putIfAbsent(u, 1000);
+            Integer du = dist.get(u);
+            if(du == null) continue;
             for(E v : graph.get(u).keySet()) {
-                int c = dist.get(u) + getWeight(u, v);
-                dist.putIfAbsent(v, 1000);
-                if(c < dist.get(v)) {
+                int c = du + getWeight(u, v);
+                Integer current = dist.get(v);
+                if(current == null || c < current) {
                     dist.put(v, c);
                 }
             }
