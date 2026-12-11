@@ -38,7 +38,7 @@ class BinaryHeap<E extends Comparable<E>> {
         int i = 0;
 
         //While a parent node has a right child, find the smallest child
-        while(rightChild(i) < (arr.size() - 1)) {
+        while(rightChild(i) < arr.size()) {
             int j = arr.get(leftChild(i)).compareTo(arr.get(rightChild(i))) <= 0 
                     ? leftChild(i) 
                     : rightChild(i);
@@ -66,7 +66,7 @@ class BinaryHeap<E extends Comparable<E>> {
     
 
     private int parentOf(int i) {
-        return (int) Math.floor((i - 1) / 2);
+        return (i - 1) / 2;
     }
 
     private int leftChild(int i) {

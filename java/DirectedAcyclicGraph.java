@@ -5,14 +5,6 @@ import java.util.Map;
 import java.util.HashMap;
 
 public class DirectedAcyclicGraph<E extends Comparable<E>> extends DirectedWeightedGraph<E> {
-    @Override
-    void addEdge(String current, String neighbour, int weight) {
-        if(!nodes.containsKey(current) || !nodes.containsKey(neighbour)) return;
-        E currentNode = getNode(current);
-        E neighbourNode = getNode(neighbour);
-        graph.get(currentNode).put(neighbourNode, weight);
-    }
-
     Stack<E> dfsTopSort() {
         Stack<E> stack = new Stack<>();
         Set<E> visited = new HashSet<>();
@@ -41,13 +33,15 @@ public class DirectedAcyclicGraph<E extends Comparable<E>> extends DirectedWeigh
         dist.put(s, 0);
         Stack<E> sorted = dfsTopSort();
 
+        //Nodes without a distance are not reachable from s and are left out
         while(!sorted.isEmpty()) {
             E u = sorted.pop();
-            dist.putIfAbsent(u, 1000);
+            Integer du = dist.get(u);
+            if(du == null) continue;
             for(E v : graph.get(u).keySet()) {
-                int c = dist.get(u) + getWeight(u, v);
-                dist.putIfAbsent(v, 1000);
-                if(c < dist.get(v)) {
+                int c = du + getWeight(u, v);
+                Integer current = dist.get(v);
+                if(current == null || c < current) {
                     dist.put(v, c);
                 }
             }

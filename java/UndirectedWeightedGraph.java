@@ -2,13 +2,35 @@ import java.util.Map;
 import java.util.HashMap;
 
 public class UndirectedWeightedGraph<E extends Comparable<E>> extends UndirectedUnweighted<E> {
+    //Hides the superclass' graph field. All inherited methods that use the graph
+    //are overridden here, or go through neighbours()
     Map<E, Map<E, Integer>> graph = new HashMap<>();
+
+    @Override
+    Iterable<E> neighbours(E u) {
+        return graph.get(u).keySet();
+    }
 
     @Override
     void add(E x) {
         if(nodes.containsKey(x.toString())) return;
         nodes.put(x.toString(), x);
         graph.put(x, new HashMap<>());
+    }
+
+    @Override
+    void remove(E x) {
+        if(nodes.remove(x.toString()) == null) return;
+        for(Map<E, Integer> neighbours : graph.values()) {
+            neighbours.remove(x);
+        }
+        graph.remove(x);
+    }
+
+    //An edge without a given weight gets weight 1
+    @Override
+    void addEdge(String current, String neighbour) {
+        addEdge(current, neighbour, 1);
     }
 
     void addEdge(String current, String neighbour, int weight) {
@@ -21,16 +43,20 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
 
     Map<E, Integer> dijkstra(E s) {
         Map<E, Integer> dist = new HashMap<>();
-        BinaryHeap<E> queue = new BinaryHeap<>();
-        queue.add(s); dist.put(s, 0);
+        //The queue is ordered by distance (the weight of the relation)
+        BinaryHeap<Relation<E, E>> queue = new BinaryHeap<>();
+        queue.add(new Relation<E, E>(null, s, 0)); dist.put(s, 0);
 
         while(queue.size() != 0) {
-            E u = queue.removeMin();
+            Relation<E, E> entry = queue.removeMin();
+            E u = entry.child;
+            //Skip outdated entries; u has already been reached by a shorter path
+            if(entry.weight > dist.get(u)) continue;
             for(E v : graph.get(u).keySet()) {
                 int c = dist.get(u) + getWeight(u, v);
-                dist.putIfAbsent(v, 1000);
-                if(c < dist.get(v)) {
-                    queue.add(v);
+                Integer current = dist.get(v);
+                if(current == null || c < current) {
+                    queue.add(new Relation<E, E>(u, v, c));
                     dist.put(v, c);
                 }
             }
@@ -43,11 +69,12 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
         Map<E, Integer> dist = new HashMap<>();
         dist.put(s, 0);
 
-        for(int i = 1; i < nodes.size(); i++); {
+        for(int i = 1; i < nodes.size(); i++) {
             updateWeights(dist);
         }
 
-        for(E u : graph.keySet()) {
+        //Unreachable nodes have no distance and are skipped
+        for(E u : dist.keySet()) {
             for(E v : graph.get(u).keySet()) {
                 int c = dist.get(u) + getWeight(u, v);
                 if(c < dist.get(v)) {
@@ -60,6 +87,9 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
     }
 
     Map<E, E> prim(String arbitraryNode) {
+        if(!nodes.containsKey(arbitraryNode)) {
+            throw new IllegalArgumentException("Unknown node: " + arbitraryNode);
+        }
         BinaryHeap<Relation<E, E>> queue = new BinaryHeap<>();
         Map<E, E> parents = new HashMap<>();
         queue.add(new Relation<E, E>(null, nodes.get(arbitraryNode), 0));
@@ -80,30 +110,16 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
         return parents;
     }
 
-    class Relation<K, L> implements Comparable<Relation<K, L>> {
-        K parent; 
-        L child; 
-        int weight;
-        
-        Relation(K parent, L child, int weight) {
-            this.parent = parent;
-            this.child = child;
-            this.weight = weight;
-        }
-    
-        @Override
-        public int compareTo(Relation<K, L> relation) {
-            return this.weight - relation.weight;
-        }
-    }
-
+    //Relaxes every edge out of a node that has been reached. Nodes without a
+    //distance are unreachable (infinitely far away) so far
     void updateWeights(Map<E, Integer> dist) {
         for(E u : graph.keySet()) {
-            dist.putIfAbsent(u, 1000);
+            Integer du = dist.get(u);
+            if(du == null) continue;
             for(E v : graph.get(u).keySet()) {
-                dist.putIfAbsent(v, 1000);
-                int c = dist.get(u) + getWeight(u, v);
-                if(c < dist.get(v)) {
+                int c = du + getWeight(u, v);
+                Integer current = dist.get(v);
+                if(current == null || c < current) {
                     dist.put(v, c);
                 }
             }
