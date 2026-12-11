@@ -21,16 +21,20 @@ public class UndirectedWeightedGraph<E extends Comparable<E>> extends Undirected
 
     Map<E, Integer> dijkstra(E s) {
         Map<E, Integer> dist = new HashMap<>();
-        BinaryHeap<E> queue = new BinaryHeap<>();
-        queue.add(s); dist.put(s, 0);
+        //The queue is ordered by distance (the weight of the relation)
+        BinaryHeap<Relation<E, E>> queue = new BinaryHeap<>();
+        queue.add(new Relation<E, E>(null, s, 0)); dist.put(s, 0);
 
         while(queue.size() != 0) {
-            E u = queue.removeMin();
+            Relation<E, E> entry = queue.removeMin();
+            E u = entry.child;
+            //Skip outdated entries; u has already been reached by a shorter path
+            if(entry.weight > dist.get(u)) continue;
             for(E v : graph.get(u).keySet()) {
                 int c = dist.get(u) + getWeight(u, v);
-                dist.putIfAbsent(v, 1000);
-                if(c < dist.get(v)) {
-                    queue.add(v);
+                Integer current = dist.get(v);
+                if(current == null || c < current) {
+                    queue.add(new Relation<E, E>(u, v, c));
                     dist.put(v, c);
                 }
             }
